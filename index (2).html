@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f7fa;
+    --border: #e2e6ed;
+    --accent: #1a56db;
+    --accent2: #e63946;
+    --text: #1a1f2e;
+    --muted: #6b7280;
+    --heading-font: 'Rajdhani', sans-serif;
+    --body-font: 'Source Sans 3', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body-font);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  .lab-header {
+    background: #fff;
+    border-bottom: 3px solid var(--accent);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 72px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  }
+  .lab-logo {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-family: var(--heading-font); font-size: 18px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .lab-header-text h1 {
+    font-family: var(--heading-font);
+    font-size: 20px; font-weight: 700; letter-spacing: 1px;
+    color: var(--accent); line-height: 1.1;
+  }
+  .lab-header-text p {
+    font-size: 12px; color: var(--muted); letter-spacing: .5px;
+  }
+  .lab-header-badge {
+    margin-left: auto;
+    background: #eef2ff;
+    color: var(--accent);
+    border: 1px solid #c7d2fe;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px; font-weight: 600; letter-spacing: .5px;
+    font-family: var(--heading-font);
+  }
+
+  /* ── Layout ── */
+  .lab-body { display: flex; min-height: calc(100vh - 72px); }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: sticky; top: 72px; height: calc(100vh - 72px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-family: var(--heading-font);
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: var(--muted); padding: 0 24px 10px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 24px;
+    cursor: pointer;
+    font-family: var(--heading-font);
+    font-size: 15px; font-weight: 600; letter-spacing: .5px;
+    color: var(--muted);
+    border-left: 3px solid transparent;
+    transition: all .2s;
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--accent); background: #eef2ff; }
+  .nav-item.active {
+    color: var(--accent);
+    background: #eef2ff;
+    border-left-color: var(--accent);
+  }
+  .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+  /* ── Content ── */
+  .content { flex: 1; padding: 40px 48px; max-width: 860px; }
+
+  .tab-panel { display: none; animation: fadeUp .35s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: var(--heading-font);
+    font-size: 30px; font-weight: 700; letter-spacing: 1px;
+    color: var(--text); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin-left: 8px;
+  }
+  .section-subtitle {
+    color: var(--muted); font-size: 13px; margin-bottom: 28px;
+    letter-spacing: .3px;
+  }
+
+  /* Info card */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .info-card h3 {
+    font-family: var(--heading-font);
+    font-size: 17px; font-weight: 700; margin-bottom: 10px;
+    color: var(--accent);
+  }
+
+  /* Specs grid */
+  .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+  .spec-item {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .spec-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .spec-value { font-family: var(--heading-font); font-size: 17px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  /* Steps */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start;
+  }
+  .steps li::before {
+    content: counter(step);
+    width: 30px; height: 30px; flex-shrink: 0;
+    background: var(--accent); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--heading-font); font-size: 14px; font-weight: 700;
+    margin-top: 2px;
+  }
+  .step-section {
+    background: #fff; border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 20px; margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+  .step-section h4 {
+    font-family: var(--heading-font); font-size: 15px; font-weight: 700;
+    color: var(--accent2); margin-bottom: 8px;
+  }
+
+  /* Alert box */
+  .alert {
+    border-radius: 10px; padding: 14px 18px;
+    margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .alert-warn { background: #fff7ed; border: 1px solid #fed7aa; }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .alert-icon { font-size: 20px; flex-shrink: 0; }
+  .alert p { font-size: 14px; }
+
+  /* ── Simulation ── */
+  .sim-box {
+    background: #f0f4ff;
+    border: 2px dashed var(--accent);
+    border-radius: 16px; padding: 36px;
+    text-align: center; margin: 20px 0;
+  }
+  .machine-visual {
+    width: 320px; height: 200px; margin: 0 auto 24px;
+    position: relative;
+  }
+  .machine-body {
+    width: 280px; height: 140px;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border-radius: 12px; margin: 30px auto 0;
+    position: relative; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .belt-track {
+    position: absolute; bottom: 20px; left: 20px; right: 20px;
+    height: 24px;
+    background: repeating-linear-gradient(90deg, #f59e0b 0 20px, #d97706 20px 40px);
+    border-radius: 4px;
+    animation: none;
+  }
+  .belt-track.running {
+    animation: beltMove .4s linear infinite;
+  }
+  @keyframes beltMove {
+    from { background-position: 0 0; }
+    to   { background-position: 40px 0; }
+  }
+  .roller {
+    position: absolute; bottom: 12px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #64748b; border: 3px solid #94a3b8;
+  }
+  .roller.left { left: 8px; }
+  .roller.right { right: 8px; }
+  .roller.spinning { animation: spin .5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sparks {
+    position: absolute; top: 12px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 28px;
+    opacity: 0; transition: opacity .3s;
+  }
+  .sparks.active { opacity: 1; animation: sparkle .3s infinite alternate; }
+  @keyframes sparkle { to { transform: translateX(-50%) scale(1.2) rotate(5deg); } }
+  .power-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 8px; padding: 12px 28px;
+    font-family: var(--heading-font); font-size: 16px; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px; transition: all .2s;
+    margin: 8px;
+  }
+  .power-btn:hover { background: #1341b0; transform: translateY(-1px); }
+  .power-btn.stop { background: var(--accent2); }
+  .power-btn.stop:hover { background: #b91c2d; }
+  .status-bar {
+    display: inline-block; background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 18px;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted); margin-top: 12px;
+    font-family: var(--heading-font); letter-spacing: .5px;
+  }
+  .status-bar.on { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+
+  /* ── Quiz ── */
+  .quiz-q { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 16px; }
+  .quiz-q p { font-weight: 600; margin-bottom: 12px; font-size: 15px; }
+  .quiz-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 8px;
+    border: 1px solid var(--border); margin-bottom: 8px;
+    cursor: pointer; transition: all .2s; background: var(--surface);
+    font-size: 14px;
+  }
+  .quiz-opt:hover { background: #eef2ff; border-color: var(--accent); }
+  .quiz-opt.correct { background: #f0fdf4; border-color: #4ade80; color: #15803d; }
+  .quiz-opt.wrong { background: #fff1f2; border-color: #fca5a5; color: #b91c1c; }
+  .quiz-opt input { accent-color: var(--accent); }
+  .submit-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; padding: 12px 32px;
+    font-family: var(--heading-font); font-size: 16px; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px; margin-top: 10px; transition: all .2s;
+  }
+  .submit-btn:hover { background: #1341b0; }
+  .quiz-result {
+    background: #f0fdf4; border: 1px solid #bbf7d0;
+    border-radius: 10px; padding: 16px 20px; margin-top: 16px;
+    font-family: var(--heading-font); font-size: 18px; font-weight: 700;
+    color: #15803d; display: none;
+  }
+
+  /* ── Self-Eval ── */
+  .eval-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; margin-bottom: 12px;
+  }
+  .eval-item label { font-size: 14px; font-weight: 600; flex: 1; }
+  .eval-radio-group { display: flex; gap: 10px; }
+  .eval-radio-group label {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 13px; font-weight: 400; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 12px; transition: all .2s;
+  }
+  .eval-radio-group label:hover { background: #eef2ff; border-color: var(--accent); }
+
+  /* ── Assignment ── */
+  .assign-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px 24px; margin-bottom: 14px;
+    border-left: 5px solid var(--accent);
+  }
+  .assign-card h4 { font-family: var(--heading-font); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .tag {
+    display: inline-block; background: #eef2ff; color: var(--accent);
+    border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: .5px; margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="lab-header">
+  <div class="lab-logo">RC</div>
+  <div class="lab-header-text">
+    <h1>VIRTUAL MATERIAL TESTING LAB</h1>
+    <p>R. C. Patel Institute of Technology · Dept. of Mechanical Engineering</p>
+  </div>
+  <span class="lab-header-badge">⚙ Dry Belt Polisher</span>
+</header>
+
+<div class="lab-body">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-label">Modules</div>
+    <div class="nav-item active" onclick="showTab('aim', this)">
+      <span class="nav-icon">🎯</span> Aim
+    </div>
+    <div class="nav-item" onclick="showTab('theory', this)">
+      <span class="nav-icon">📖</span> Theory
+    </div>
+    <div class="nav-item" onclick="showTab('procedure', this)">
+      <span class="nav-icon">📋</span> Procedure
+    </div>
+    <div class="nav-item" onclick="showTab('selfeval', this)">
+      <span class="nav-icon">✅</span> Self Evaluation
+    </div>
+    <div class="nav-item" onclick="showTab('simulation', this)">
+      <span class="nav-icon">⚙️</span> Simulation
+    </div>
+    <div class="nav-item" onclick="showTab('assignment', this)">
+      <span class="nav-icon">📝</span> Assignment
+    </div>
+    <div class="nav-item" onclick="showTab('quiz', this)">
+      <span class="nav-icon">🧠</span> Quiz
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="content">
+
+    <!-- AIM -->
+    <div class="tab-panel active" id="tab-aim">
+      <div class="section-title">🎯 Aim</div>
+      <p class="section-subtitle">Objective of the Experiment</p>
+      <div class="info-card">
+        <h3>Primary Objective</h3>
+        <p>To study and demonstrate the working of a <strong>Dry Belt Polisher</strong> and to perform surface finishing on metal/non-metal specimens using an abrasive belt, achieving a desired surface finish without using any coolant or lubricant.</p>
+      </div>
+      <div class="info-card">
+        <h3>Learning Outcomes</h3>
+        <ul style="padding-left:18px;margin-top:6px">
+          <li>Understand the principle of abrasive belt polishing.</li>
+          <li>Learn the Standard Operating Procedure (SOP) for the Dry Belt Polisher.</li>
+          <li>Identify the key components of the machine.</li>
+          <li>Perform safe operation and post-operation maintenance.</li>
+        </ul>
+      </div>
+      <div class="specs-grid">
+        <div class="spec-item">
+          <div class="spec-label">Power Supply</div>
+          <div class="spec-value">230 V / 5 A</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Belt Size</div>
+          <div class="spec-value">100 × 915 mm</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Belt Type</div>
+          <div class="spec-value">Endless Abrasive</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Operation Type</div>
+          <div class="spec-value">Dry (No Coolant)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THEORY -->
+    <div class="tab-panel" id="tab-theory">
+      <div class="section-title">📖 Theory</div>
+      <p class="section-subtitle">Concepts and Background Knowledge</p>
+      <div class="info-card">
+        <h3>What is a Dry Belt Polisher?</h3>
+        <p>A Dry Belt Polisher is a surface finishing machine that uses a continuous loop of abrasive belt running over two or more rollers to grind, smooth, or polish a workpiece. Unlike wet polishing, no coolant is used — making it ideal for quick material removal and finishing tasks in lab environments.</p>
+      </div>
+      <div class="info-card">
+        <h3>Working Principle</h3>
+        <p>The abrasive belt (100 mm × 915 mm) is mounted on a set of rollers driven by an electric motor. When the power is switched on, the belt moves continuously at high speed. The specimen is pressed against the moving belt, and the abrasive grains on the belt remove material from the surface, progressively smoothing it to the desired finish.</p>
+      </div>
+      <div class="info-card">
+        <h3>Key Components</h3>
+        <ul style="padding-left:18px;margin-top:6px">
+          <li><strong>Abrasive Belt:</strong> Endless loop with bonded abrasive grains (e.g., aluminium oxide, silicon carbide).</li>
+          <li><strong>Drive Rollers:</strong> Two rollers — one driven by the motor, the other as an idler.</li>
+          <li><strong>Safety Cover:</strong> A guard fitted over the belt to prevent accidents.</li>
+          <li><strong>Tension Knob:</strong> Adjusts belt tension and alignment.</li>
+          <li><strong>Power Switch:</strong> Controls ON/OFF of the motor.</li>
+          <li><strong>Frame/Body:</strong> Rigid structure supporting all components.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Surface Finish</h3>
+        <p>The final surface finish (Ra value) depends on the grit size of the abrasive belt. Lower grit numbers (e.g., 60, 80) remove more material rapidly; higher grit numbers (e.g., 220, 400) produce finer, smoother finishes. Multiple passes with progressively finer belts are used for mirror-like surfaces.</p>
+      </div>
+    </div>
+
+    <!-- PROCEDURE -->
+    <div class="tab-panel" id="tab-procedure">
+      <div class="section-title">📋 Procedure</div>
+      <p class="section-subtitle">Standard Operating Procedure (SOP)</p>
+
+      <div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <p><strong>Safety First:</strong> Always wear safety glasses and gloves. Never leave the machine unattended while running. Keep fingers away from the moving belt.</p>
+      </div>
+
+      <div class="step-section">
+        <h4>Phase 1 — Pre-Operational Checks</h4>
+        <ol class="steps">
+          <li>Connect the belt polisher to a <strong>230 V and 5 Amp</strong> power supply.</li>
+          <li>Check that the safety cover is correctly positioned on the endless abrasive belt (100 mm × 915 mm) for safety purposes.</li>
+          <li>Inspect the belt for wear, tears, or damage before starting.</li>
+        </ol>
+      </div>
+
+      <div class="step-section">
+        <h4>Phase 2 — Operational Procedure</h4>
+        <ol class="steps">
+          <li>Turn on the power supply and check for <strong>2–3 seconds</strong> that the machine runs smoothly without vibration or noise.</li>
+          <li>Hold the specimen firmly over the belt and apply gentle, even pressure until you get the desired surface finish.</li>
+          <li>Move the specimen across the belt width uniformly to avoid uneven finishing.</li>
+          <li>Turn off the power supply once the required finish is achieved.</li>
+        </ol>
+      </div>
+
+      <div class="step-section">
+        <h4>Phase 3 — Ending Operations & Cleaning Up</h4>
+        <ol class="steps">
+          <li>Check the condition of the belt — if found worn out, replace it with a new one using the mounting screw.</li>
+          <li>Adjust the belt setting using the <strong>alignment knobs</strong> provided in case of misalignment.</li>
+          <li>Clean the machine and surrounding area of debris and dust.</li>
+          <li>Disconnect the power supply and store the machine safely.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- SELF EVALUATION -->
+    <div class="tab-panel" id="tab-selfeval">
+      <div class="section-title">✅ Self Evaluation</div>
+      <p class="section-subtitle">Rate your understanding of each concept</p>
+
+      <div class="eval-item">
+        <label>I understand the purpose of a Dry Belt Polisher.</label>
+        <div class="eval-radio-group">
+          <label><input type="radio" name="q1" value="1"> 😕 Unclear</label>
+          <label><input type="radio" name="q1" value="2"> 🙂 Partial</label>
+          <label><input type="radio" name="q1" value="3"> 😊 Clear</label>
+        </div>
+      </div>
+      <div class="eval-item">
+        <label>I can identify all key components of the machine.</label>
+        <div class="eval-radio-group">
+          <label><input type="radio" name="q2" value="1"> 😕 Unclear</label>
+          <label><input type="radio" name="q2" value="2"> 🙂 Partial</label>
+          <label><input type="radio" name="q2" value="3"> 😊 Clear</label>
+        </div>
+      </div>
+      <div class="eval-item">
+        <label>I can safely operate the belt polisher step-by-step.</label>
+        <div class="eval-radio-group">
+          <label><input type="radio" name="q3" value="1"> 😕 Unclear</label>
+          <label><input type="radio" name="q3" value="2"> 🙂 Partial</label>
+          <label><input type="radio" name="q3" value="3"> 😊 Clear</label>
+        </div>
+      </div>
+      <div class="eval-item">
+        <label>I understand how abrasive grit affects surface finish.</label>
+        <div class="eval-radio-group">
+          <label><input type="radio" name="q4" value="1"> 😕 Unclear</label>
+          <label><input type="radio" name="q4" value="2"> 🙂 Partial</label>
+          <label><input type="radio" name="q4" value="3"> 😊 Clear</label>
+        </div>
+      </div>
+      <div class="eval-item">
+        <label>I know when and how to replace a worn-out belt.</label>
+        <div class="eval-radio-group">
+          <label><input type="radio" name="q5" value="1"> 😕 Unclear</label>
+          <label><input type="radio" name="q5" value="2"> 🙂 Partial</label>
+          <label><input type="radio" name="q5" value="3"> 😊 Clear</label>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="evalSubmit()">Submit Evaluation</button>
+      <div id="eval-result" class="quiz-result"></div>
+    </div>
+
+    <!-- SIMULATION -->
+    <div class="tab-panel" id="tab-simulation">
+      <div class="section-title">⚙️ Simulation</div>
+      <p class="section-subtitle">Interactive Virtual Machine Operation</p>
+
+      <div class="sim-box">
+        <div class="machine-visual">
+          <div class="machine-body" id="machineBody">
+            <span class="sparks" id="sparks">✨</span>
+            <div class="belt-track" id="belt"></div>
+            <div class="roller left" id="rollerL"></div>
+            <div class="roller right" id="rollerR"></div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;font-family:var(--heading-font);font-size:17px;font-weight:700;color:#334155">
+          Dry Belt Polisher — Control Panel
+        </div>
+        <button class="power-btn" id="startBtn" onclick="startMachine()">▶ Start Machine</button>
+        <button class="power-btn stop" id="stopBtn" onclick="stopMachine()" style="display:none">⏹ Stop Machine</button>
+        <br>
+        <span class="status-bar" id="statusBar">● Status: OFF</span>
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <p>Press <strong>Start Machine</strong> to see the abrasive belt in motion. The rollers spin and the belt runs continuously, simulating actual operation. Press <strong>Stop Machine</strong> to turn it off.</p>
+      </div>
+
+      <div class="info-card">
+        <h3>Simulation Notes</h3>
+        <ul style="padding-left:18px;margin-top:6px">
+          <li>The yellow moving belt represents the 100 × 915 mm abrasive belt.</li>
+          <li>Both rollers rotate when the machine is ON.</li>
+          <li>Sparks represent material removal at the contact zone.</li>
+          <li>In real operation, hold specimen gently — do not force it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ASSIGNMENT -->
+    <div class="tab-panel" id="tab-assignment">
+      <div class="section-title">📝 Assignment</div>
+      <p class="section-subtitle">Structured tasks to reinforce learning</p>
+
+      <div class="assign-card">
+        <span class="tag">SHORT ANSWER</span>
+        <h4>Q1. Explain the working principle of a Dry Belt Polisher in your own words.</h4>
+        <p style="color:var(--muted);font-size:14px">Write a short paragraph (5–8 lines) describing the material removal mechanism and belt motion.</p>
+        <textarea style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--body-font);font-size:14px;resize:vertical;min-height:80px" placeholder="Write your answer here..."></textarea>
+      </div>
+
+      <div class="assign-card">
+        <span class="tag">DESCRIPTIVE</span>
+        <h4>Q2. List any four safety precautions to be followed while operating the Dry Belt Polisher.</h4>
+        <textarea style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--body-font);font-size:14px;resize:vertical;min-height:80px" placeholder="Write your answer here..."></textarea>
+      </div>
+
+      <div class="assign-card">
+        <span class="tag">COMPARE & CONTRAST</span>
+        <h4>Q3. What is the difference between Dry Belt Polishing and Wet Belt Polishing? When would you prefer each?</h4>
+        <textarea style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--body-font);font-size:14px;resize:vertical;min-height:80px" placeholder="Write your answer here..."></textarea>
+      </div>
+
+      <div class="assign-card">
+        <span class="tag">PRACTICAL</span>
+        <h4>Q4. During operation, the belt starts drifting to one side. What corrective action would you take and why?</h4>
+        <textarea style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--body-font);font-size:14px;resize:vertical;min-height:80px" placeholder="Write your answer here..."></textarea>
+      </div>
+
+      <button class="submit-btn" onclick="alert('Assignment submitted successfully! ✅')">Submit Assignment</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="tab-panel" id="tab-quiz">
+      <div class="section-title">🧠 Quiz</div>
+      <p class="section-subtitle">Test your knowledge on the Dry Belt Polisher</p>
+
+      <div class="quiz-q">
+        <p>Q1. What is the power supply required for the Dry Belt Polisher?</p>
+        <div class="quiz-opt" onclick="selectOpt(this,'q1','wrong')"><input type="radio" name="q1"> 110 V / 10 A</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q1','correct')"><input type="radio" name="q1"> 230 V / 5 A</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q1','wrong')"><input type="radio" name="q1"> 415 V / 3 A</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q1','wrong')"><input type="radio" name="q1"> 220 V / 15 A</div>
+      </div>
+
+      <div class="quiz-q">
+        <p>Q2. What is the size of the abrasive belt used in this machine?</p>
+        <div class="quiz-opt" onclick="selectOpt(this,'q2','wrong')"><input type="radio" name="q2"> 50 mm × 500 mm</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q2','wrong')"><input type="radio" name="q2"> 200 mm × 1200 mm</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q2','correct')"><input type="radio" name="q2"> 100 mm × 915 mm</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q2','wrong')"><input type="radio" name="q2"> 75 mm × 760 mm</div>
+      </div>
+
+      <div class="quiz-q">
+        <p>Q3. After switching ON, how many seconds should you check the machine before use?</p>
+        <div class="quiz-opt" onclick="selectOpt(this,'q3','wrong')"><input type="radio" name="q3"> 10–15 sec</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q3','correct')"><input type="radio" name="q3"> 2–3 sec</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q3','wrong')"><input type="radio" name="q3"> 30 sec</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q3','wrong')"><input type="radio" name="q3"> 1 minute</div>
+      </div>
+
+      <div class="quiz-q">
+        <p>Q4. How is a worn-out belt replaced on this machine?</p>
+        <div class="quiz-opt" onclick="selectOpt(this,'q4','wrong')"><input type="radio" name="q4"> Using a wrench and bolts</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q4','correct')"><input type="radio" name="q4"> Using a screw provided for belt mounting</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q4','wrong')"><input type="radio" name="q4"> By cutting and splicing a new belt</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q4','wrong')"><input type="radio" name="q4"> It cannot be replaced; the unit must be discarded</div>
+      </div>
+
+      <div class="quiz-q">
+        <p>Q5. What component is used to adjust the belt alignment?</p>
+        <div class="quiz-opt" onclick="selectOpt(this,'q5','wrong')"><input type="radio" name="q5"> Tension spring</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q5','wrong')"><input type="radio" name="q5"> Pulley guard</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q5','correct')"><input type="radio" name="q5"> Alignment knobs</div>
+        <div class="quiz-opt" onclick="selectOpt(this,'q5','wrong')"><input type="radio" name="q5"> Torque wrench</div>
+      </div>
+
+      <button class="submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function showTab(id, el) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  // Simulation
+  let machineOn = false;
+  function startMachine() {
+    machineOn = true;
+    document.getElementById('belt').classList.add('running');
+    document.getElementById('rollerL').classList.add('spinning');
+    document.getElementById('rollerR').classList.add('spinning');
+    document.getElementById('sparks').classList.add('active');
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('stopBtn').style.display = 'inline-flex';
+    const sb = document.getElementById('statusBar');
+    sb.textContent = '● Status: RUNNING';
+    sb.className = 'status-bar on';
+  }
+  function stopMachine() {
+    machineOn = false;
+    document.getElementById('belt').classList.remove('running');
+    document.getElementById('rollerL').classList.remove('spinning');
+    document.getElementById('rollerR').classList.remove('spinning');
+    document.getElementById('sparks').classList.remove('active');
+    document.getElementById('startBtn').style.display = 'inline-flex';
+    document.getElementById('stopBtn').style.display = 'none';
+    const sb = document.getElementById('statusBar');
+    sb.textContent = '● Status: OFF';
+    sb.className = 'status-bar';
+  }
+
+  // Quiz
+  const quizAnswers = {};
+  function selectOpt(el, q, result) {
+    document.querySelectorAll(`[onclick*="'${q}'"]`).forEach(o => o.className = 'quiz-opt');
+    el.classList.add(result);
+    quizAnswers[q] = result;
+  }
+  function submitQuiz() {
+    const total = 5;
+    let score = 0;
+    ['q1','q2','q3','q4','q5'].forEach(q => { if (quizAnswers[q] === 'correct') score++; });
+    const res = document.getElementById('quizResult');
+    res.style.display = 'block';
+    res.textContent = `🎉 You scored ${score} / ${total}! ${score >= 4 ? 'Excellent work!' : score >= 2 ? 'Good attempt — review the theory.' : 'Please revisit the procedure and theory sections.'}`;
+    res.style.background = score >= 4 ? '#f0fdf4' : '#fff7ed';
+    res.style.borderColor = score >= 4 ? '#bbf7d0' : '#fed7aa';
+    res.style.color = score >= 4 ? '#15803d' : '#92400e';
+  }
+
+  // Self Eval
+  function evalSubmit() {
+    let total = 0, count = 0;
+    ['q1','q2','q3','q4','q5'].forEach(q => {
+      const sel = document.querySelector(`input[name="${q}"]:checked`);
+      if (sel) { total += parseInt(sel.value); count++; }
+    });
+    const res = document.getElementById('eval-result');
+    res.style.display = 'block';
+    if (count < 5) {
+      res.textContent = '⚠️ Please rate all 5 concepts before submitting.';
+      res.style.background = '#fff7ed'; res.style.borderColor = '#fed7aa'; res.style.color = '#92400e';
+    } else {
+      const avg = (total / 5).toFixed(1);
+      res.textContent = `✅ Evaluation submitted! Average understanding: ${avg} / 3.0. ${avg >= 2.5 ? 'Great grasp of the topic!' : 'Revisit unclear sections to strengthen understanding.'}`;
+      res.style.background = '#f0fdf4'; res.style.borderColor = '#bbf7d0'; res.style.color = '#15803d';
+    }
+  }
+</script>
+</body>
+</html>
